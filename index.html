@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000814">
+<link rel="manifest" href="manifest.json">
+<title>JARVIS</title>
+<style>
+:root{--c:#18c8ff;--g:rgba(24,200,255,.45);--bg:#000814}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 18%,#06294d,var(--bg) 70%);color:#bfefff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(24,200,255,.05) 0 1px,transparent 1px 3px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+h1{font-size:19px;letter-spacing:7px;color:var(--c);text-shadow:0 0 14px var(--c);font-weight:600}
+button{font:inherit;color:var(--c);background:rgba(24,200,255,.08);border:1px solid var(--c);border-radius:10px;padding:8px 13px;box-shadow:0 0 10px var(--g) inset}
+button:active{background:rgba(24,200,255,.3)}
+.hb{display:flex;gap:8px}
+#status{font-size:11px;letter-spacing:2px;opacity:.75;text-align:center}
+.reactor{--c:#18c8ff;position:relative;width:170px;height:170px;margin:10px auto 6px;flex:none}
+.ring{position:absolute;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 18px var(--g),inset 0 0 18px var(--g)}
+.r1{inset:0;border-color:var(--c) transparent;animation:spin 9s linear infinite}
+.r2{inset:16px;border-style:dashed;animation:spin 6s linear infinite reverse}
+.r3{inset:34px;border-color:transparent var(--c);animation:spin 3.5s linear infinite}
+.core{position:absolute;inset:60px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 72%);animation:pulse 2.2s ease-in-out infinite}
+.listening{--c:#3dffd8}.listening .core{animation-duration:.7s}
+.thinking .ring{animation-duration:1.1s}
+.speaking .core{animation-duration:.45s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(.7);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.ring,.core{animation:none}}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+.m{max-width:86%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.4;border:1px solid rgba(24,200,255,.5);background:rgba(4,40,72,.55);box-shadow:0 0 12px rgba(24,200,255,.2)}
+.m.u{align-self:flex-end;border-color:#3dffd8;background:rgba(0,70,70,.4)}
+.m.e{border-color:#ff5c7a;color:#ffc2cc}
+footer{display:flex;gap:8px;align-items:center;padding:8px 0 10px}
+#msg{flex:1;min-width:0;font:inherit;color:#e6fbff;background:rgba(4,40,72,.6);border:1px solid var(--c);border-radius:22px;padding:11px 15px;outline:none}
+#msg:focus{box-shadow:0 0 14px var(--g)}
+#mic{width:54px;height:54px;border-radius:50%;padding:0;font-size:22px;flex:none;box-shadow:0 0 16px var(--g),0 0 10px var(--g) inset}
+#set{position:fixed;inset:0;background:rgba(0,8,20,.92);z-index:9;display:none;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 20px) 18px 20px}
+#set.on{display:flex}
+#set label{font-size:13px;opacity:.8}
+#set input{font:inherit;color:#e6fbff;background:rgba(4,40,72,.7);border:1px solid var(--c);border-radius:10px;padding:11px}
+#set p{font-size:13px;opacity:.75;line-height:1.5}
+a{color:var(--c)}
+</style>
+</head>
+<body>
+<header>
+  <h1>JARVIS</h1>
+  <div class="hb"><button id="lang" aria-label="Speech language"></button><button id="gear" aria-label="Settings">⚙</button></div>
+</header>
+<div class="reactor idle" id="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core"></div></div>
+<div id="status"></div>
+<div id="log" aria-live="polite"></div>
+<footer>
+  <input id="msg" placeholder="Type or tap the mic" autocomplete="off">
+  <button id="send">Send</button>
+  <button id="mic" aria-label="Speak">🎙</button>
+</footer>
+<div id="set">
+  <h1>Settings</h1>
+  <label for="key">Gemini API key (free)</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Paste your key here">
+  <label for="model">AI model</label>
+  <input id="model" placeholder="gemini-2.5-flash">
+  <p>Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It is saved only in this browser on your phone.</p>
+  <button id="save">Save changes</button>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const S={g:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const SYS="You are JARVIS, a polite, witty and highly capable personal AI assistant, like Tony Stark's. Reply in the same language the user used: Hindi in Devanagari script for Hindi, English for English. In English, address the user as sir. Keep answers to 1-3 short sentences unless asked for more detail. Plain text only: no markdown, no emojis.";
+const LB={idle:"STANDING BY",listening:"LISTENING",thinking:"PROCESSING",speaking:"SPEAKING"};
+let lang=S.g("lang")||"en-IN",hist=[],busy=false,rec;
+
+function setState(s){$("#reactor").className="reactor "+s;$("#status").textContent="// "+LB[s]+" //"}
+function add(c,t){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("#log").append(d);$("#log").scrollTop=1e9}
+function showLang(){$("#lang").textContent=lang==="hi-IN"?"हिं":"EN"}
+
+function speak(t){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/[*_#`]/g,""));
+  u.lang=/[\u0900-\u097F]/.test(t)?"hi-IN":"en-IN";
+  u.rate=1;u.pitch=.9;
+  u.onstart=()=>setState("speaking");
+  u.onend=u.onerror=()=>setState("idle");
+  speechSynthesis.speak(u);
+}
+function reply(t,err){add(err?"j e":"j",t);if(!err)speak(t);else setState("idle")}
+
+function quick(t){
+  const hi=/[\u0900-\u097F]/.test(t),n=new Date();
+  if(/\btime\b|samay|kitne baje|समय|कितने बजे/i.test(t)){
+    const x=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    return hi?"अभी "+x+" बजे हैं।":"It is "+x+", sir.";
+  }
+  if(/\bdate\b|tarikh|तारीख|तारिख/i.test(t)){
+    const x=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    return hi?"आज "+x+" है।":"Today is "+x+", sir.";
+  }
+  return null;
+}
+
+async function send(text){
+  text=(text||"").trim();
+  if(!text||busy)return;
+  add("u",text);$("#msg").value="";
+  const q=quick(text);
+  if(q){reply(q);return}
+  const key=S.g("key");
+  if(!key){reply("Sir, I need a Gemini API key first. Open settings and paste it in.",true);openSet();return}
+  busy=true;setState("thinking");
+  hist.push({role:"user",parts:[{text}]});
+  let h=hist.slice(-12);
+  while(h.length&&h[0].role!=="user")h.shift();
+  try{
+    const model=S.g("model")||"gemini-2.5-flash";
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:h})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error&&d.error.message||("HTTP "+r.status));
+    const a=((d.candidates||[])[0]||{}).content;
+    const out=a&&a.parts?a.parts.map(p=>p.text||"").join(""):"";
+    if(!out)throw new Error("Empty answer. Try rephrasing.");
+    hist.push({role:"model",parts:[{text:out}]});
+    busy=false;reply(out);
+  }catch(e){
+    busy=false;hist.pop();reply("Error: "+e.message,true);
+  }
+}
+
+function listen(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){reply("Voice input needs Chrome on Android. You can still type.",true);return}
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  rec=new SR();rec.lang=lang;rec.interimResults=false;
+  rec.onstart=()=>setState("listening");
+  rec.onresult=e=>send(e.results[0][0].transcript);
+  rec.onerror=e=>{reply("Microphone problem: "+e.error+". Check the mic permission for this site.",true)};
+  rec.onend=()=>{if(!busy&&$("#reactor").className.indexOf("speaking")<0)setState("idle")};
+  rec.start();
+}
+
+function openSet(){$("#key").value=S.g("key");$("#model").value=S.g("model");$("#set").classList.add("on")}
+$("#gear").onclick=openSet;
+$("#save").onclick=()=>{S.s("key",$("#key").value.trim());S.s("model",$("#model").value.trim());$("#set").classList.remove("on")};
+$("#lang").onclick=()=>{lang=lang==="hi-IN"?"en-IN":"hi-IN";S.s("lang",lang);showLang()};
+$("#mic").onclick=listen;
+$("#send").onclick=()=>send($("#msg").value);
+$("#msg").addEventListener("keydown",e=>{if(e.key==="Enter")send($("#msg").value)});
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+showLang();setState("idle");
+add("j","Good day, sir. JARVIS is online. Tap the mic and speak in Hindi or English. Use the language button to switch what I listen for.");
+</script>
+</body>
+</html>
