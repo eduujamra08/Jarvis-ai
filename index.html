@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>JARVIS 2.0</title>
+<title>JARVIS 3.0</title>
 <style>
 :root{--bg:#020a14;--cy:#00d4ff;--cy2:#0a6cff;--tx:#cdefff;--dim:#5c8aa6}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -176,16 +176,45 @@ function localReply(t){
     const now = new Date();
     return mem.lang==='hi' ? `${OWNER_HI}, आज ${now.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} है।` : `${OWNER_EN_FULL}, today is ${now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`;
   }
-  // Open common services. Android/browser may ask for app confirmation.
-  const openMap = [
-    [/यूट्यूब खोलो|youtube खोलो|open youtube/i,'https://www.youtube.com/'],
-    [/व्हाट्सऐप खोलो|व्हाट्सएप खोलो|whatsapp खोलो|open whatsapp/i,'https://wa.me/'],
-    [/गूगल मैप खोलो|मैप खोलो|maps खोलो|open maps/i,'https://www.google.com/maps'],
-    [/गूगल खोलो|open google/i,'https://www.google.com/'],
-    [/इंस्टाग्राम खोलो|instagram खोलो|open instagram/i,'https://www.instagram.com/']
+  // Android app launcher: opens installed apps where Android/Chrome allows it.
+  // A web app cannot silently control the phone; Android may show a confirmation.
+  const appMap = [
+    [/व्हाट्सऐप खोलो|व्हाट्सएप खोलो|whatsapp खोलो|open whatsapp/i,
+      'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;end', 'https://wa.me/'],
+    [/यूट्यूब खोलो|youtube खोलो|open youtube/i,
+      'intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end', 'https://www.youtube.com/'],
+    [/गूगल मैप खोलो|मैप खोलो|maps खोलो|open maps/i,
+      'intent://maps.google.com/#Intent;scheme=https;package=com.google.android.apps.maps;end', 'https://www.google.com/maps'],
+    [/इंस्टाग्राम खोलो|instagram खोलो|open instagram/i,
+      'intent://www.instagram.com/#Intent;scheme=https;package=com.instagram.android;end', 'https://www.instagram.com/'],
+    [/जीमेल खोलो|gmail खोलो|open gmail/i,
+      'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end', 'https://mail.google.com/'],
+    [/गूगल खोलो|open google/i, 'https://www.google.com/', 'https://www.google.com/']
   ];
-  for(const [pattern,url] of openMap){
-    if(pattern.test(s)){ window.open(url,'_blank','noopener'); return mem.lang==='hi' ? `${OWNER_HI}, सेवा खोलने की कोशिश कर रहा हूँ। अगर ऐप इंस्टॉल है तो आपसे उसे खोलने की अनुमति माँगी जा सकती है।` : `${OWNER_EN_FULL}, opening the service. Your phone may ask permission to open its app.`; }
+  for(const [pattern,intentUrl,fallbackUrl] of appMap){
+    if(pattern.test(s)){
+      try {
+        window.location.href = intentUrl;
+        setTimeout(()=>{ if(document.visibilityState === 'visible') window.location.href = fallbackUrl; }, 1400);
+      } catch(e) { window.location.href = fallbackUrl; }
+      return mem.lang==='hi'
+        ? `${OWNER_HI}, ऐप खोलने की कोशिश कर रहा हूँ। अगर ऐप इंस्टॉल है तो वह खुल सकता है; नहीं तो वेबसाइट खुलेगी।`
+        : `${OWNER_EN_FULL}, trying to open the app. If installed it may open; otherwise its website will open.`;
+    }
+  }
+  // Open the phone dialer or SMS composer. The user must confirm the call/message.
+  if(/डायलर खोलो|फोन खोलो|कॉल ऐप खोलो|open phone|open dialer/i.test(s)){
+    window.location.href = 'tel:';
+    return mem.lang==='hi' ? `${OWNER_HI}, फोन डायलर खोल रहा हूँ। कॉल आप खुद शुरू करेंगे।` : `${OWNER_EN_FULL}, opening the dialer. You will place the call yourself.`;
+  }
+  if(/मैसेज खोलो|एसएमएस खोलो|messages खोलो|open messages/i.test(s)){
+    window.location.href = 'sms:';
+    return mem.lang==='hi' ? `${OWNER_HI}, मैसेज ऐप खोल रहा हूँ। संदेश भेजने से पहले आप उसे जाँच सकते हैं।` : `${OWNER_EN_FULL}, opening Messages so you can review before sending.`;
+  }
+  const callMatch = s.match(/(?:कॉल करो|फोन लगाओ|call)\s*([+0-9०-९][+0-9०-९\s-]{8,})/i);
+  if(callMatch){
+    const digits = callMatch[1].replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)).replace(/[^+0-9]/g,'');
+    if(digits.length >= 10){ window.location.href = 'tel:' + digits; return mem.lang==='hi' ? `${OWNER_HI}, डायलर खुल रहा है। नंबर जाँचकर कॉल बटन आप दबाएँ।` : `${OWNER_EN_FULL}, opening the dialer. Review the number and tap call yourself.`; }
   }
   if(/मौसम बताओ|आज का मौसम|weather/i.test(s)){
     window.open('https://www.google.com/search?q=weather+in+Bhopal','_blank','noopener');
@@ -211,7 +240,7 @@ function localReply(t){
 function systemPrompt(){
   const hi = mem.lang === 'hi';
   return [
-    'You are JARVIS, a witty, loyal, Iron Man-style personal AI assistant.',
+    'You are JARVIS 3.0, a witty, loyal, Iron Man-style personal AI assistant.',
     `Your owner's name is ${mem.ownerName}. He is permanently known to you. NEVER ask his name.`,
     hi ? `Reply in natural, respectful, friendly Hindi (Devanagari). Always address the owner as "${mem.ownerNameHi}".`
        : `Reply in natural, friendly English. Address the owner as "${mem.ownerName} Sir".`,
