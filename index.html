@@ -3,340 +3,200 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>JARVIS 3.0</title>
+<meta name="theme-color" content="#020a14">
+<title>JARVIS 4.0</title>
 <style>
-:root{--bg:#020a14;--cy:#00d4ff;--cy2:#0a6cff;--tx:#cdefff;--dim:#5c8aa6}
+:root{--bg:#020a14;--panel:#071a2b;--cy:#00d4ff;--cy2:#0a6cff;--tx:#cdefff;--dim:#78a4bd;--line:rgba(0,212,255,.45)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Devanagari",sans-serif}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
-background:radial-gradient(circle at 50% 18%,#06284a 0%,var(--bg) 60%)}
+body{min-height:100vh;background:radial-gradient(circle at 50% 18%,#06284a 0%,var(--bg) 60%);color:var(--tx);font-family:system-ui,"Noto Sans Devanagari",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body.light{--bg:#eaf5fc;--panel:#fff;--tx:#12334a;--dim:#54758a;--line:#168bb8;background:linear-gradient(#eaf5fc,#cfe9f8)}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
-h1{font-size:18px;letter-spacing:6px;color:var(--cy);text-shadow:0 0 12px var(--cy)}
-#clock{text-align:center;color:var(--cy);font-size:12px;letter-spacing:1px;margin:0 0 3px;text-shadow:0 0 8px #00d4ff}
-.quick{display:flex;gap:7px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}.quick button{flex:0 0 auto;background:rgba(0,80,140,.22);border:1px solid rgba(0,212,255,.55);color:var(--tx);border-radius:18px;padding:7px 11px;font-size:12px}
-#stop{background:#17364b;color:#cdefff}
-.btns button{background:transparent;border:1px solid var(--cy);color:var(--cy);border-radius:8px;padding:6px 10px;margin-left:6px;font-size:13px}
-.orb{width:120px;height:120px;margin:4px auto;border-radius:50%;position:relative;
-border:2px solid var(--cy);box-shadow:0 0 30px var(--cy),inset 0 0 30px var(--cy2);animation:spin 8s linear infinite}
-.orb::before,.orb::after{content:"";position:absolute;border-radius:50%;border:2px dashed var(--cy)}
-.orb::before{inset:12px;animation:spin 4s linear infinite reverse}
-.orb::after{inset:34px;background:radial-gradient(circle,#fff 0%,var(--cy) 40%,transparent 70%);border:none;animation:pulse 2s ease-in-out infinite}
+h1{font-size:18px;letter-spacing:5px;color:var(--cy);text-shadow:0 0 12px var(--cy)}
+.btns button,.quick button,#panel button{background:transparent;border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:8px 11px;margin:3px}
+#clock{text-align:center;color:var(--cy);font-size:12px;margin:0 0 3px}
+.quick{display:flex;gap:7px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}.quick button{flex:0 0 auto;border-radius:18px;font-size:12px}
+.orb{width:116px;height:116px;margin:5px auto;border-radius:50%;position:relative;border:2px solid var(--cy);box-shadow:0 0 30px var(--cy),inset 0 0 30px var(--cy2);animation:spin 8s linear infinite}
+.orb:before,.orb:after{content:"";position:absolute;border-radius:50%;border:2px dashed var(--cy)}.orb:before{inset:12px;animation:spin 4s linear infinite reverse}.orb:after{inset:34px;background:radial-gradient(circle,#fff 0%,var(--cy) 40%,transparent 70%);border:0;animation:pulse 2s infinite}
 .orb.listen{box-shadow:0 0 50px #fff,inset 0 0 40px var(--cy)}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.25);opacity:.7}}
-#status{text-align:center;font-size:12px;color:var(--dim);min-height:16px}
-#log{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:86%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45;white-space:pre-wrap;border:1px solid rgba(0,212,255,.35);background:rgba(0,80,140,.18)}
-.m.u{align-self:flex-end;background:rgba(0,212,255,.15)}
-.m.j{align-self:flex-start;box-shadow:0 0 10px rgba(0,212,255,.15)}
-form,.bar{display:flex;gap:8px;padding:10px 12px}
-#inp{flex:1;background:rgba(0,40,80,.5);border:1px solid var(--cy);color:var(--tx);border-radius:10px;padding:11px;font-size:15px;outline:none}
-.bar button{background:var(--cy2);border:none;color:#fff;border-radius:10px;padding:0 14px;font-size:16px}
-#mic{background:var(--cy);color:#00202e}
-#panel{display:none;position:fixed;inset:0;background:rgba(2,10,20,.96);z-index:5;padding:20px;overflow:auto}
-#panel h2{color:var(--cy);margin-bottom:10px}
-#panel input,#panel textarea{width:100%;background:rgba(0,40,80,.5);border:1px solid var(--cy);color:var(--tx);border-radius:8px;padding:10px;margin:6px 0 12px;font-size:14px}
-#panel button{background:transparent;border:1px solid var(--cy);color:var(--cy);border-radius:8px;padding:9px 14px;margin:4px 6px 4px 0}
-#panel li{margin:6px 0 6px 18px;font-size:14px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.25);opacity:.7}}
+#status{text-align:center;font-size:12px;color:var(--dim);min-height:18px}
+#log{flex:1;min-height:150px;max-height:48vh;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;border:1px solid var(--line);background:rgba(0,80,140,.18)}.m.u{align-self:flex-end;background:rgba(0,212,255,.15)}.m.j{align-self:flex-start}
+.bar{display:flex;gap:7px;padding:10px 12px}.bar input,.field{width:100%;min-width:0;background:rgba(0,40,80,.35);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:10px;font-size:14px}
+.bar button{background:var(--cy2);border:0;color:#fff;border-radius:9px;padding:0 13px;font-size:16px}
+#panel{display:none;position:fixed;inset:0;background:rgba(2,10,20,.98);z-index:5;padding:16px;overflow:auto}
+#panel h2{color:var(--cy);font-size:20px;margin:4px 0 12px}
+.section{border:1px solid var(--line);background:rgba(0,80,140,.12);border-radius:12px;padding:12px;margin:10px 0}
+.section h3{color:var(--cy);font-size:15px;margin-bottom:9px}
+#panel label{display:block;font-size:13px;color:var(--dim);margin:8px 0 4px}
+#panel input,#panel select,#panel textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px;margin:3px 0 8px;font-size:14px}
+#panel select option{background:var(--panel);color:var(--tx)}
+#panel li{margin:7px 0 7px 18px;font-size:13px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:12px;color:var(--dim);line-height:1.5}.danger{border-color:#ff647c!important;color:#ff9aaa!important}
+#lockScreen{display:none;position:fixed;inset:0;background:#020a14;z-index:20;align-items:center;justify-content:center;padding:25px}
+#lockScreen .card{width:100%;max-width:360px;border:1px solid var(--cy);border-radius:16px;padding:20px;text-align:center}
+#lockScreen input{width:100%;padding:12px;margin:15px 0;background:#071a2b;color:white;border:1px solid var(--cy);border-radius:8px}
+@media(min-width:700px){#log{max-width:760px;width:100%;margin:auto} .orb{width:140px;height:140px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>J.A.R.V.I.S</h1>
-  <div class="btns"><button id="lang">हिंदी</button><button id="cfg">⚙</button></div>
-</header>
-<div id="clock">लोड हो रहा है…</div>
-<div class="orb" id="orb"></div>
-<div id="status"></div>
-<div class="quick"><button data-q="समय बताओ">🕒 समय</button><button data-q="आज की तारीख बताओ">📅 तारीख</button><button data-q="मौसम बताओ">🌤️ मौसम</button><button data-q="यूट्यूब खोलो">▶ YouTube</button><button data-q="व्हाट्सऐप खोलो"> WhatsApp</button><button data-q="गूगल मैप खोलो">📍 Maps</button></div>
-<div id="log"></div>
-<div class="bar">
-  <input id="inp" placeholder="जार्विस से बात करें…" autocomplete="off">
-  <button id="mic">🎤</button>
-  <button id="stop" title="आवाज़ रोकें">■</button>
-  <button id="send">➤</button>
+<header><h1>J.A.R.V.I.S</h1><div class="btns"><button id="lang">हिंदी</button><button id="cfg">⚙ सेटिंग्स</button></div></header>
+<div id="clock">लोड हो रहा है…</div><div class="orb" id="orb"></div><div id="status"></div>
+<div class="quick">
+<button data-q="समय बताओ">🕒 समय</button><button data-q="आज की तारीख बताओ">📅 तारीख</button>
+<button data-q="मौसम बताओ">🌤️ मौसम</button><button data-q="यूट्यूब खोलो">▶ YouTube</button>
+<button data-q="व्हाट्सऐप खोलो">WhatsApp</button><button data-q="गूगल मैप खोलो">📍 Maps</button>
+<button data-q="मेरी याददाश्त बताओ">🧠 Memory</button>
 </div>
+<div id="log"></div>
+<div class="bar"><input id="inp" placeholder="जार्विस से बात करें…" autocomplete="off"><button id="mic">🎤</button><button id="stop" title="आवाज़ रोकें">■</button><button id="send">➤</button></div>
 
 <div id="panel">
-  <h2>सेटिंग्स / Settings</h2>
-  <label>Gemini API Key (सिर्फ़ आपके फ़ोन में सेव होती है)</label>
-  <input id="key" type="password" placeholder="AIza…">
-  <button id="saveKey">Key सेव करें</button>
-  <h2 style="margin-top:18px">मेरे संपर्क / My Contacts</h2>
-  <p style="font-size:13px;color:var(--dim);margin:4px 0 8px">नाम और नंबर इसी फ़ोन के ब्राउज़र में सेव होंगे। कॉल करने से पहले डायलर में नंबर जाँचें और खुद कॉल दबाएँ।</p>
-  <label>संपर्क का नाम</label><input id="contactName" type="text" placeholder="जैसे: माल सिंह">
-  <label>मोबाइल नंबर</label><input id="contactNumber" type="tel" inputmode="tel" placeholder="10 अंकों का नंबर">
-  <button id="addContact">संपर्क सेव करें</button><ul id="contactList"></ul>
-  <h2 style="margin-top:18px">JARVIS की याददाश्त</h2>
-  <ul id="facts"></ul>
-  <button id="clrFacts">याददाश्त साफ़ करें</button>
-  <button id="clrChat">चैट साफ़ करें</button>
-  <button id="close">बंद करें</button>
+<h2>⚙ JARVIS Control Center</h2>
+<p class="small">सेटिंग्स बदलने के बाद सेव करें। कुछ मोबाइल कंट्रोल Android/Chrome की अनुमति और इंस्टॉल ऐप पर निर्भर हैं।</p>
+
+<div class="section"><h3>🤖 AI और Gemini</h3>
+<label>Gemini API Key</label><input id="key" type="password" autocomplete="off" placeholder="अपनी API Key यहाँ डालें">
+<div class="row"><div><label>Gemini मॉडल</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option></select></div>
+<div><label>जवाब की शैली</label><select id="replyStyle"><option value="short">छोटे और सीधे जवाब</option><option value="normal">सामान्य विस्तार</option></select></div></div>
+<button id="saveAI">AI सेटिंग सेव करें</button><p class="small">API Key इस ब्राउज़र के local storage में रहती है। साझा डिवाइस पर सेव न करें। बेहतर सुरक्षा के लिए production ऐप में server-side key handling चाहिए।</p>
 </div>
 
+<div class="section"><h3>👤 आपकी पहचान</h3>
+<label>आपको किस नाम से बुलाऊँ?</label><input id="ownerHi" value="इडू सर">
+<label>English नाम</label><input id="ownerEn" value="Eduu">
+<button id="saveOwner">नाम सेव करें</button>
+</div>
+
+<div class="section"><h3>🎙️ भाषा और आवाज़</h3>
+<div class="row"><div><label>भाषा</label><select id="language"><option value="hi">हिंदी</option><option value="en">English</option></select></div>
+<div><label>आवाज़</label><select id="voice"><option value="">डिफ़ॉल्ट आवाज़</option></select></div></div>
+<label>बोलने की गति: <span id="rateVal">0.95</span></label><input id="rate" type="range" min=".6" max="1.5" step=".05">
+<label>आवाज़ की पिच: <span id="pitchVal">0.9</span></label><input id="pitch" type="range" min=".5" max="1.5" step=".05">
+<div class="row"><button id="testVoice">आवाज़ टेस्ट करें</button><button id="saveVoice">Voice सेव करें</button></div>
+</div>
+
+<div class="section"><h3>📱 मोबाइल कंट्रोल और ऐप लॉन्चर</h3>
+<p class="small">ये विकल्प उपलब्ध ऐप/ब्राउज़र सपोर्ट के अनुसार खुलेंगे। कॉल और मैसेज भेजने से पहले आप खुद पुष्टि करेंगे।</p>
+<div class="row"><button data-open="https://www.youtube.com/">YouTube खोलें</button><button data-open="https://wa.me/">WhatsApp खोलें</button></div>
+<div class="row"><button data-open="https://www.google.com/maps">Google Maps</button><button data-open="https://mail.google.com/">Gmail</button></div>
+<div class="row"><button data-open="https://www.instagram.com/">Instagram</button><button data-open="https://www.google.com/">Google</button></div>
+</div>
+
+<div class="section"><h3>📇 संपर्क प्रबंधक</h3>
+<label>संपर्क का नाम</label><input id="contactName" placeholder="जैसे: माल सिंह">
+<label>मोबाइल नंबर</label><input id="contactNumber" type="tel" inputmode="tel" placeholder="10 अंकों का नंबर">
+<button id="addContact">संपर्क सेव करें</button><ul id="contactList"></ul>
+<label>WhatsApp संपर्क चुनें</label><select id="waContact"><option value="">संपर्क चुनें</option></select>
+<label>WhatsApp संदेश</label><textarea id="waMessage" rows="2" placeholder="अपना संदेश लिखें"></textarea>
+<button id="sendWA">WhatsApp में संदेश खोलें</button>
+<p class="small">संपर्क JARVIS के इस ब्राउज़र में सेव होते हैं, Android Contacts ऐप में नहीं।</p>
+</div>
+
+<div class="section"><h3>🧠 JARVIS की याददाश्त और चैट</h3><ul id="facts"></ul>
+<button id="clrFacts" class="danger">याददाश्त साफ़ करें</button><button id="clrChat">चैट साफ़ करें</button>
+</div>
+
+<div class="section"><h3>⏰ रिमाइंडर</h3>
+<label>रिमाइंडर का नाम</label><input id="remText" placeholder="जैसे: दवाई लेना">
+<label>तारीख और समय</label><input id="remTime" type="datetime-local">
+<button id="addReminder">रिमाइंडर जोड़ें</button><button id="askNotify">Notification अनुमति दें</button>
+<ul id="remList"></ul><p class="small">रिमाइंडर ब्राउज़र में सेव होंगे। पेज बंद/फोन बंद होने पर समय पर अलर्ट की गारंटी नहीं है। भरोसेमंद अलार्म के लिए Android Clock ऐप इस्तेमाल करें।</p>
+<button data-open="intent://clock/#Intent;scheme=android-app;end">Android Clock खोलें</button>
+</div>
+
+<div class="section"><h3>🎨 डिस्प्ले और सुरक्षा</h3>
+<label>थीम</label><select id="theme"><option value="dark">नीला डार्क</option><option value="light">लाइट</option></select>
+<label>पासकोड (वैकल्पिक)</label><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="नया PIN; खाली रखने पर PIN बंद">
+<button id="saveDisplay">थीम और PIN सेव करें</button><button id="lockNow">अभी लॉक करें</button>
+<p class="small">यह PIN केवल इस ब्राउज़र के JARVIS स्क्रीन को लॉक करता है; फोन या API Key के लिए पूर्ण सुरक्षा नहीं है।</p>
+</div>
+
+<div class="section"><h3>💾 बैकअप और रीसेट</h3>
+<button id="exportData">डेटा बैकअप डाउनलोड करें</button><label>बैकअप फ़ाइल से Restore</label><input id="importFile" type="file" accept="application/json">
+<button id="resetAll" class="danger">सभी JARVIS डेटा मिटाएँ</button>
+</div>
+<button id="close">सेटिंग्स बंद करें</button>
+</div>
+
+<div id="lockScreen"><div class="card"><h2 style="color:#00d4ff">JARVIS LOCK</h2><p>इडू सर, PIN डालें</p><input id="unlockPin" type="password" inputmode="numeric" placeholder="PIN"><button id="unlock">Unlock</button><p id="lockMsg" class="small"></p></div></div>
+
 <script>
-/* ---------- PERSISTENT MEMORY (localStorage) ---------- */
-const MEM_KEY = 'jarvis_memory_v1';
-const KEY_KEY = 'jarvis_gemini_key'; // API key lives only in this device's storage, never in the code
-
-const CONTACT_KEY = 'jarvis_contacts_v1';
-let contacts = [];
-try { contacts = JSON.parse(localStorage.getItem(CONTACT_KEY)) || []; } catch(e) { contacts = []; }
-if (!Array.isArray(contacts)) contacts = [];
-function saveContacts(){ try { localStorage.setItem(CONTACT_KEY, JSON.stringify(contacts)); } catch(e){} }
-function renderContacts(){ const ul=$('contactList'); if(!ul) return; ul.textContent=''; contacts.forEach((c,i)=>{ const li=document.createElement('li'); li.textContent=c.name+' — '+c.number+' '; const b=document.createElement('button'); b.textContent='हटाएँ'; b.onclick=()=>{ contacts.splice(i,1); saveContacts(); renderContacts(); }; li.appendChild(b); ul.appendChild(li); }); }
-
-const OWNER_EN = 'Eduu', OWNER_HI = 'इडू सर', OWNER_EN_FULL = 'Eduu Sir';
-
-function loadMem(){
-  let m = {};
-  try { m = JSON.parse(localStorage.getItem(MEM_KEY)) || {}; } catch(e){}
-  // Owner name is permanent: seeded once, never asked again
-  m.ownerName = m.ownerName || OWNER_EN;
-  m.ownerNameHi = m.ownerNameHi || OWNER_HI;
-  m.lang = m.lang || 'hi';
-  m.facts = Array.isArray(m.facts) ? m.facts : [];
-  m.history = Array.isArray(m.history) ? m.history : [];
-  return m;
+const $=id=>document.getElementById(id);
+const KEYS={mem:'jarvis_memory_v1',api:'jarvis_gemini_key',contacts:'jarvis_contacts_v1',settings:'jarvis_settings_v2',rem:'jarvis_reminders_v1'};
+const OWNER_DEFAULT={hi:'इडू सर',en:'Eduu'};
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('फोन में स्टोरेज की जगह उपलब्ध नहीं है।')}}
+let mem=read(KEYS.mem,{ownerName:'Eduu',ownerNameHi:'इडू सर',lang:'hi',facts:[],history:[]});
+mem.facts=Array.isArray(mem.facts)?mem.facts:[];mem.history=Array.isArray(mem.history)?mem.history:[];
+let contacts=read(KEYS.contacts,[]);if(!Array.isArray(contacts))contacts=[];
+let reminders=read(KEYS.rem,[]);
+let settings=Object.assign({model:'gemini-2.5-flash',rate:.95,pitch:.9,voiceURI:'',theme:'dark',pin:'',replyStyle:'short'},read(KEYS.settings,{}));
+const ownerHi=()=>mem.ownerNameHi||OWNER_DEFAULT.hi, ownerEn=()=>mem.ownerName||OWNER_DEFAULT.en;
+const lang=()=>mem.lang||'hi';
+function saveMem(){write(KEYS.mem,mem)}
+function addFact(t){t=String(t).trim().slice(0,200);if(!t||mem.facts.includes(t))return;mem.facts.push(t);if(mem.facts.length>50)mem.facts.shift();saveMem();renderFacts()}
+function bubble(t,who){let d=document.createElement('div');d.className='m '+(who==='u'?'u':'j');d.textContent=t;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight}
+function history(role,text){mem.history.push({role,text});if(mem.history.length>40)mem.history.splice(0,mem.history.length-40);saveMem()}
+function applyLang(){ $('lang').textContent=lang()==='hi'?'हिंदी':'English';$('inp').placeholder=lang()==='hi'?'जार्विस से बात करें…':'Talk to JARVIS…'; }
+function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(String(text).replace(/[*_#`]/g,''));u.lang=lang()==='hi'?'hi-IN':'en-US';u.rate=Number(settings.rate)||.95;u.pitch=Number(settings.pitch)||.9;let voices=speechSynthesis.getVoices();let v=voices.find(x=>x.voiceURI===settings.voiceURI);if(!v)v=voices.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang()==='hi'?'hi':'en'));if(v)u.voice=v;u.onstart=()=>$('orb').classList.add('listen');u.onend=()=>$('orb').classList.remove('listen');speechSynthesis.speak(u)}
+function renderVoiceOptions(){let sel=$('voice'),old=settings.voiceURI;sel.textContent='';let d=document.createElement('option');d.value='';d.textContent='डिफ़ॉल्ट आवाज़';sel.appendChild(d);(speechSynthesis.getVoices?speechSynthesis.getVoices():[]).forEach(v=>{let o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o)});sel.value=old||''}
+function renderContacts(){let ul=$('contactList'),sel=$('waContact');ul.textContent='';sel.textContent='';let op=document.createElement('option');op.value='';op.textContent='संपर्क चुनें';sel.appendChild(op);contacts.forEach((c,i)=>{let li=document.createElement('li');li.textContent=c.name+' — '+c.number+' ';let call=document.createElement('button');call.textContent='कॉल';call.onclick=()=>location.href='tel:'+c.number;let del=document.createElement('button');del.textContent='हटाएँ';del.onclick=()=>{contacts.splice(i,1);write(KEYS.contacts,contacts);renderContacts()};li.append(call,del);ul.appendChild(li);let o=document.createElement('option');o.value=String(i);o.textContent=c.name+' — '+c.number;sel.appendChild(o)})}
+function renderFacts(){let ul=$('facts');ul.textContent='';mem.facts.forEach(f=>{let li=document.createElement('li');li.textContent=f;ul.appendChild(li)})}
+function renderReminders(){let ul=$('remList');ul.textContent='';reminders.forEach((r,i)=>{let li=document.createElement('li');li.textContent=new Date(r.at).toLocaleString()+' — '+r.text+' ';let b=document.createElement('button');b.textContent='हटाएँ';b.onclick=()=>{reminders.splice(i,1);write(KEYS.rem,reminders);renderReminders()};li.appendChild(b);ul.appendChild(li)})}
+function openUrl(url){try{window.open(url,'_blank','noopener')}catch(e){location.href=url}}
+function localReply(s){
+let t=s.trim(),l=t.toLowerCase();
+if(/समय बताओ|कितने बजे|अभी समय|what time|time now/i.test(t))return ownerHi()+', अभी समय '+new Date().toLocaleTimeString(lang()==='hi'?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit'})+' है।';
+if(/आज की तारीख|तारीख बताओ|आज कौन सी तारीख|what date|today's date/i.test(t))return ownerHi()+', आज '+new Date().toLocaleDateString(lang()==='hi'?'hi-IN':'en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
+if(/मेरा\s*नाम|my name|who am i/i.test(t))return lang()==='hi'?'नमस्कार '+ownerHi()+'! आपका नाम '+ownerEn()+' है।':'Hello '+ownerEn()+' Sir!';
+if(/याददाश्त बताओ|क्या क्या याद|तुम्हें क्या याद|what do you remember/i.test(t))return mem.facts.length?'मुझे यह याद है:\n'+mem.facts.map(x=>'• '+x).join('\n'):'अभी कोई अतिरिक्त जानकारी सेव नहीं है।';
+let remember=t.match(/(?:याद रखो|याद रखना|remember)\s*[:,-]?\s*(.+)/i);if(remember){addFact(remember[1]);return 'ठीक है '+ownerHi()+', मैंने यह याद कर लिया।'}
+if(/याददाश्त साफ|सब भूल जाओ|clear memory/i.test(t)){mem.facts=[];saveMem();renderFacts();return 'याददाश्त साफ कर दी है। आपका नाम सुरक्षित रहेगा।'}
+let yt=t.match(/(?:यूट्यूब|youtube).*(?:पर|में)?\s*(?:खोजो|ढूँढो|ढूंढो|search)\s*(.*)/i);if(yt){let q=yt[1].trim()||t;openUrl('https://www.youtube.com/results?search_query='+encodeURIComponent(q));return 'YouTube पर खोज खोल रहा हूँ।'}
+let wa=t.match(/(?:व्हाट्सऐप|व्हाट्सएप|whatsapp).*(?:मैसेज|संदेश|message)\s*(.*)/i);if(wa){openUrl('https://wa.me/');return 'WhatsApp खोल रहा हूँ। संदेश जाँचकर खुद भेजें।'}
+if(/यूट्यूब खोलो|youtube खोलो|open youtube/i.test(t)){openUrl('https://www.youtube.com/');return 'YouTube खोल रहा हूँ।'}
+if(/व्हाट्सऐप खोलो|व्हाट्सएप खोलो|open whatsapp/i.test(t)){openUrl('https://wa.me/');return 'WhatsApp खोल रहा हूँ।'}
+if(/गूगल मैप खोलो|मैप खोलो|maps खोलो|open maps/i.test(t)){openUrl('https://www.google.com/maps');return 'Google Maps खोल रहा हूँ।'}
+if(/डायलर खोलो|फोन खोलो|open phone|open dialer/i.test(t)){location.href='tel:';return 'फोन डायलर खोल रहा हूँ। कॉल आप खुद शुरू करेंगे।'}
+let call=t.match(/(.+?)\s*(?:को|से)\s*(?:कॉल|फोन)\s*(?:लगाओ|करो|मिलाओ)/i);if(call){let name=call[1].replace(/^(जार्विस|मुझे)\s*/,'').trim().toLocaleLowerCase('hi-IN');let c=contacts.find(x=>x.name.toLocaleLowerCase('hi-IN')===name||name.includes(x.name.toLocaleLowerCase('hi-IN')));if(c){location.href='tel:'+c.number;return c.name+' का नंबर डायलर में खोल रहा हूँ। कॉल बटन आप दबाएँ।'}return 'यह नाम JARVIS संपर्कों में नहीं मिला। सेटिंग्स में सेव करें।'}
+if(/मौसम बताओ|weather/i.test(t)){openUrl('https://www.google.com/search?q='+encodeURIComponent('weather Bhopal'));return 'ताज़ा मौसम देखने के लिए Google खोल दिया है।'}
+return null
 }
-function saveMem(){ try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch(e){} }
-const mem = loadMem(); saveMem();
-
-function addFact(t){
-  t = t.trim().slice(0,200);
-  if(!t || mem.facts.includes(t)) return false;
-  mem.facts.push(t); if(mem.facts.length>50) mem.facts.shift();
-  saveMem(); return true;
-}
-// Automatically save personal details the owner shares
-function autoRemember(text){
-  if(/\?|क्या|कौन|कब|कहाँ|कैसे|क्यों|what|who|when|where|how|why/i.test(text)) return;
-  const pats = [/(मेरा|मेरी|मेरे)\s.+\s(है|हैं|था|थी|हूँ|हूं)/, /मुझे\s.+\s(पसंद|चाहिए|करना है|आता है)/,
-    /\bmy\s.+\s(is|are|was)\b/i, /\bi\s(like|love|prefer|want|need|work|live|study|have)\b/i];
-  if(pats.some(p=>p.test(text))) addFact(text);
-}
-
-/* ---------- UI ---------- */
-const $ = id => document.getElementById(id);
-const log = $('log'), inp = $('inp'), orb = $('orb'), statusEl = $('status');
-const T = {
-  hi:{ph:'जार्विस से बात करें…',lang:'हिंदी',greet:`नमस्कार ${OWNER_HI}! मैं जार्विस हूँ। मैं आपकी सेवा में हाज़िर हूँ।`,
-       think:'सोच रहा हूँ…',nokey:`${OWNER_HI}, कृपया ⚙ सेटिंग्स में अपनी Gemini API Key डालें।`,
-       err:`माफ़ कीजिए ${OWNER_HI}, अभी जवाब नहीं मिल पाया। कृपया दोबारा कोशिश करें।`,
-       name:`नमस्कार ${OWNER_HI}! आपका नाम ${OWNER_EN} है।`,
-       saved:`ठीक है ${OWNER_HI}, मैंने यह याद कर लिया।`,
-       empty:`${OWNER_HI}, अभी मुझे कुछ ख़ास याद रखने को नहीं मिला है।`,
-       cleared:`${OWNER_HI}, मेरी याददाश्त साफ़ कर दी गई है। आपका नाम मैं फिर भी याद रखूँगा।`,
-       recall:'मुझे यह याद है:\n', sr:'hi-IN'},
-  en:{ph:'Talk to JARVIS…',lang:'English',greet:`Hello ${OWNER_EN_FULL}! I'm JARVIS, at your service.`,
-       think:'Thinking…',nokey:`${OWNER_EN_FULL}, please add your Gemini API key in ⚙ Settings.`,
-       err:`Sorry ${OWNER_EN_FULL}, I couldn't get a reply. Please try again.`,
-       name:`Hello ${OWNER_EN_FULL}! Your name is ${OWNER_EN}.`,
-       saved:`Got it ${OWNER_EN_FULL}, I'll remember that.`,
-       empty:`${OWNER_EN_FULL}, I don't have anything specific saved yet.`,
-       cleared:`${OWNER_EN_FULL}, my memory is cleared. I'll still remember your name.`,
-       recall:'Here is what I remember:\n', sr:'en-US'}
-};
-const L = () => T[mem.lang];
-
-function bubble(text, who){
-  const d = document.createElement('div');
-  d.className = 'm ' + (who==='u'?'u':'j'); d.textContent = text;
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
-}
-function pushHistory(role, text){
-  mem.history.push({role, text}); if(mem.history.length>40) mem.history.splice(0, mem.history.length-40);
-  saveMem();
-}
-function applyLang(){
-  $('lang').textContent = L().lang; inp.placeholder = L().ph;
-}
-
-/* ---------- VOICE ---------- */
-function speak(text){
-  if(!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[*_#`]/g,''));
-  u.lang = L().sr; u.rate = 0.95; u.pitch = 0.9;
-  const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.replace('_','-').startsWith(L().sr.slice(0,2)));
-  if(v) u.voice = v;
-  u.onstart = ()=>orb.classList.add('listen'); u.onend = ()=>orb.classList.remove('listen');
-  speechSynthesis.speak(u);
-}
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-$('mic').onclick = () => {
-  if(!SR){ statusEl.textContent = 'Voice input not supported in this browser.'; return; }
-  if(rec){ rec.stop(); return; }
-  rec = new SR(); rec.lang = L().sr; rec.interimResults = false;
-  rec.onstart = ()=>{ orb.classList.add('listen'); statusEl.textContent = '🎤 …'; };
-  rec.onresult = e => { const t = e.results[0][0].transcript; handle(t); };
-  rec.onend = ()=>{ rec = null; orb.classList.remove('listen'); statusEl.textContent = ''; };
-  rec.onerror = ()=>{ rec = null; };
-  rec.start();
-};
-
-/* ---------- BRAIN ---------- */
-function localReply(t){
-  const s = t.trim();
-  const low = s.toLowerCase();
-  // On-device utilities: clock and date do not need an API key.
-  if(/समय बताओ|कितने बजे|अभी समय|what time|time now/i.test(s)){
-    const now = new Date();
-    return mem.lang==='hi' ? `${OWNER_HI}, अभी समय ${now.toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})} है।` : `${OWNER_EN_FULL}, the time is ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}.`;
-  }
-  if(/आज की तारीख|तारीख बताओ|आज कौन सी तारीख|what date|today's date/i.test(s)){
-    const now = new Date();
-    return mem.lang==='hi' ? `${OWNER_HI}, आज ${now.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} है।` : `${OWNER_EN_FULL}, today is ${now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`;
-  }
-  // Android app launcher: opens installed apps where Android/Chrome allows it.
-  // A web app cannot silently control the phone; Android may show a confirmation.
-  const appMap = [
-    [/व्हाट्सऐप खोलो|व्हाट्सएप खोलो|whatsapp खोलो|open whatsapp/i,
-      'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;end', 'https://wa.me/'],
-    [/यूट्यूब खोलो|youtube खोलो|open youtube/i,
-      'intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end', 'https://www.youtube.com/'],
-    [/गूगल मैप खोलो|मैप खोलो|maps खोलो|open maps/i,
-      'intent://maps.google.com/#Intent;scheme=https;package=com.google.android.apps.maps;end', 'https://www.google.com/maps'],
-    [/इंस्टाग्राम खोलो|instagram खोलो|open instagram/i,
-      'intent://www.instagram.com/#Intent;scheme=https;package=com.instagram.android;end', 'https://www.instagram.com/'],
-    [/जीमेल खोलो|gmail खोलो|open gmail/i,
-      'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end', 'https://mail.google.com/'],
-    [/गूगल खोलो|open google/i, 'https://www.google.com/', 'https://www.google.com/']
-  ];
-  for(const [pattern,intentUrl,fallbackUrl] of appMap){
-    if(pattern.test(s)){
-      try {
-        window.location.href = intentUrl;
-        setTimeout(()=>{ if(document.visibilityState === 'visible') window.location.href = fallbackUrl; }, 1400);
-      } catch(e) { window.location.href = fallbackUrl; }
-      return mem.lang==='hi'
-        ? `${OWNER_HI}, ऐप खोलने की कोशिश कर रहा हूँ। अगर ऐप इंस्टॉल है तो वह खुल सकता है; नहीं तो वेबसाइट खुलेगी।`
-        : `${OWNER_EN_FULL}, trying to open the app. If installed it may open; otherwise its website will open.`;
-    }
-  }
-  // Call a saved contact by spoken name; user confirms by tapping Call in the dialer.
-  const callByName = s.match(/(?:जार्विस[ ,]*)?(?:मुझे\s*)?(.+?)\s*(?:को|से)\s*(?:कॉल|फोन)\s*(?:लगाओ|करो|मिलाओ)|(?:call)\s+(.+)/i);
-  if(callByName){
-    const requested=(callByName[1]||callByName[2]||'').trim().toLocaleLowerCase('hi-IN').replace(/[.,!?]/g,'').replace(/\s+/g,' ');
-    const found=contacts.find(c=>c.name.toLocaleLowerCase('hi-IN').replace(/\s+/g,' ')===requested || requested.includes(c.name.toLocaleLowerCase('hi-IN')));
-    if(found){ window.location.href='tel:'+found.number; return mem.lang==='hi' ? `${OWNER_HI}, ${found.name} का नंबर डायलर में खोल रहा हूँ। नंबर जाँचकर कॉल बटन आप दबाएँ।` : `${OWNER_EN_FULL}, opening the dialer for ${found.name}. Review the number and tap call yourself.`; }
-    return mem.lang==='hi' ? `${OWNER_HI}, यह नाम आपके संपर्कों में सेव नहीं है। सेटिंग्स में नाम और नंबर पहले सेव करें।` : `${OWNER_EN_FULL}, that contact is not saved. Add the name and number in Settings first.`;
-  }
-  // Open the phone dialer or SMS composer. The user must confirm the call/message.
-  if(/डायलर खोलो|फोन खोलो|कॉल ऐप खोलो|open phone|open dialer/i.test(s)){
-    window.location.href = 'tel:';
-    return mem.lang==='hi' ? `${OWNER_HI}, फोन डायलर खोल रहा हूँ। कॉल आप खुद शुरू करेंगे।` : `${OWNER_EN_FULL}, opening the dialer. You will place the call yourself.`;
-  }
-  if(/मैसेज खोलो|एसएमएस खोलो|messages खोलो|open messages/i.test(s)){
-    window.location.href = 'sms:';
-    return mem.lang==='hi' ? `${OWNER_HI}, मैसेज ऐप खोल रहा हूँ। संदेश भेजने से पहले आप उसे जाँच सकते हैं।` : `${OWNER_EN_FULL}, opening Messages so you can review before sending.`;
-  }
-  const callMatch = s.match(/(?:कॉल करो|फोन लगाओ|call)\s*([+0-9०-९][+0-9०-९\s-]{8,})/i);
-  if(callMatch){
-    const digits = callMatch[1].replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)).replace(/[^+0-9]/g,'');
-    if(digits.length >= 10){ window.location.href = 'tel:' + digits; return mem.lang==='hi' ? `${OWNER_HI}, डायलर खुल रहा है। नंबर जाँचकर कॉल बटन आप दबाएँ।` : `${OWNER_EN_FULL}, opening the dialer. Review the number and tap call yourself.`; }
-  }
-  if(/मौसम बताओ|आज का मौसम|weather/i.test(s)){
-    window.open('https://www.google.com/search?q=weather+in+Bhopal','_blank','noopener');
-    return mem.lang==='hi' ? `${OWNER_HI}, भोपाल का ताज़ा मौसम देखने के लिए Google खोल दिया है।` : `${OWNER_EN_FULL}, I opened the latest weather for Bhopal.`;
-  }
-
-  // 1) Owner's name — answered from permanent memory, never asked
-  if(/मेरा\s*नाम|मेरा नाम क्या|my name|who am i|what('| i)?s my name/i.test(s) && /क्या|कौन|what|who|\?|बताओ|बताइए|tell/i.test(s))
-    return L().name;
-  // 2) Explicit "remember"
-  const r = s.match(/^(?:.*?)(?:याद रखो|याद रखना|याद कर लो|remember that|remember)\s*[:,-]?\s*(.+)$/i);
-  if(r && r[1]){ addFact(r[1]); return L().saved; }
-  // 3) Recall
-  if(/तुम्हें क्या याद|तुम्हे क्या याद|क्या क्या याद|what do you remember|what do you know about me/i.test(s))
-    return mem.facts.length ? L().recall + mem.facts.map(f=>'• '+f).join('\n') : L().empty;
-  // 4) Forget
-  if(/याददाश्त साफ|सब भूल जाओ|forget everything|clear (your )?memory/i.test(s)){
-    mem.facts = []; saveMem(); renderFacts(); return L().cleared;
-  }
-  return null;
-}
-
-function systemPrompt(){
-  const hi = mem.lang === 'hi';
-  return [
-    'You are JARVIS 3.0, a witty, loyal, Iron Man-style personal AI assistant.',
-    `Your owner's name is ${mem.ownerName}. He is permanently known to you. NEVER ask his name.`,
-    hi ? `Reply in natural, respectful, friendly Hindi (Devanagari). Always address the owner as "${mem.ownerNameHi}".`
-       : `Reply in natural, friendly English. Address the owner as "${mem.ownerName} Sir".`,
-    'Keep replies short and conversational since they are spoken aloud. No markdown. Never claim you opened an app unless the browser action was actually triggered. For current weather or live facts, be transparent if you cannot access live data.',
-    mem.facts.length ? 'Things you remember about the owner:\n' + mem.facts.map(f=>'- '+f).join('\n') : '',
-    'Use these memories naturally in future conversations when relevant.'
-  ].filter(Boolean).join('\n');
-}
-
-async function askGemini(){
-  const key = localStorage.getItem(KEY_KEY);
-  if(!key) return L().nokey;
-  const contents = mem.history.slice(-20).map(h=>({role:h.role==='u'?'user':'model', parts:[{text:h.text}]}));
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-goog-api-key':key},
-    body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]}, contents})
-  });
-  if(!res.ok){
-    let detail = '';
-    try { const err = await res.json(); detail = err.error?.message || JSON.stringify(err.error || err); } catch(e) { detail = await res.text().catch(()=> ''); }
-    throw new Error('HTTP '+res.status+(detail ? ': '+detail : ''));
-  }
-  const data = await res.json();
-  const out = data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
-  if(!out) throw new Error('empty');
-  return out;
-}
-
-async function handle(text){
-  text = (text||'').trim(); if(!text) return;
-  inp.value = ''; bubble(text,'u'); pushHistory('u', text);
-  autoRemember(text);
-  let reply = localReply(text);
-  if(reply === null){
-    statusEl.textContent = L().think;
-    try { reply = await askGemini(); }
-    catch(e){ console.error('JARVIS Gemini error:', e); reply = mem.lang==='hi' ? `${OWNER_HI}, Gemini से कनेक्शन में समस्या है। विवरण: ${String(e.message||e).slice(0,220)}` : `${OWNER_EN_FULL}, Gemini connection error: ${String(e.message||e).slice(0,220)}`; }
-    statusEl.textContent = '';
-  }
-  bubble(reply,'j'); pushHistory('j', reply); speak(reply);
-}
-
-/* ---------- EVENTS ---------- */
-$('send').onclick = () => handle(inp.value);
-$('stop').onclick = () => { if('speechSynthesis' in window) speechSynthesis.cancel(); orb.classList.remove('listen'); statusEl.textContent=''; };
+function systemPrompt(){return ['You are JARVIS, a helpful personal AI assistant.', 'Owner name: '+ownerEn()+'. Address him as '+ownerHi()+'. Never ask his name.',lang()==='hi'?'Reply in respectful natural Hindi in Devanagari.':'Reply in friendly English.',settings.replyStyle==='short'?'Keep answers concise and conversational.':'Give useful, clear detail.', 'Do not claim to control phone functions unless an action was triggered.',mem.facts.length?'Remembered facts:\n'+mem.facts.map(x=>'- '+x).join('\n'):''].join('\n')}
+async function askAI(){let key=localStorage.getItem(KEYS.api);if(!key)throw Error('सेटिंग्स में Gemini API Key सेव करें।');let contents=mem.history.slice(-20).map(h=>({role:h.role==='u'?'user':'model',parts:[{text:h.text}]}));let model=settings.model||'gemini-2.5-flash';let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents})});let data=await res.json();if(!res.ok)throw Error(data.error?.message||'Gemini API error '+res.status);let out=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();if(!out)throw Error('AI से जवाब नहीं मिला');return out}
+async function handle(text){text=(text||'').trim();if(!text)return;$('inp').value='';bubble(text,'u');history('u',text);let reply=localReply(text);if(reply===null){$('status').textContent=lang()==='hi'?'सोच रहा हूँ…':'Thinking…';try{reply=await askAI()}catch(e){reply=ownerHi()+', '+e.message;$('status').textContent=''}}bubble(reply,'j');history('j',reply);speak(reply)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('mic').onclick=()=>{if(!SR){$('status').textContent='इस ब्राउज़र में Voice input उपलब्ध नहीं है।';return}if(rec){rec.stop();return}rec=new SR();rec.lang=lang()==='hi'?'hi-IN':'en-US';rec.interimResults=false;rec.onstart=()=>{$('orb').classList.add('listen');$('status').textContent='🎤 सुन रहा हूँ…'};rec.onresult=e=>handle(e.results[0][0].transcript);rec.onerror=()=>{$('status').textContent='Voice input में समस्या';};rec.onend=()=>{rec=null;$('orb').classList.remove('listen');$('status').textContent=''};rec.start()};
+$('send').onclick=()=>handle($('inp').value);$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();handle($('inp').value)}});
+$('stop').onclick=()=>{if(speechSynthesis)speechSynthesis.cancel();if(rec)rec.stop();$('orb').classList.remove('listen');$('status').textContent=''};
 document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>handle(b.dataset.q));
-function updateClock(){ const now=new Date(); $('clock').textContent=now.toLocaleDateString(mem.lang==='hi'?'hi-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'})+'  •  '+now.toLocaleTimeString(mem.lang==='hi'?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
-updateClock(); setInterval(updateClock,1000);
-inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); handle(inp.value); }});
-$('lang').onclick = () => { mem.lang = mem.lang==='hi' ? 'en' : 'hi'; saveMem(); applyLang(); };
-function renderFacts(){
-  const ul = $('facts'); ul.textContent = '';
-  mem.facts.forEach(f=>{ const li = document.createElement('li'); li.textContent = f; ul.appendChild(li); });
-}
-$('cfg').onclick = () => { $('key').value = localStorage.getItem(KEY_KEY) || ''; renderFacts(); renderContacts(); $('panel').style.display='block'; };
-$('close').onclick = () => $('panel').style.display='none';
-$('saveKey').onclick = () => { localStorage.setItem(KEY_KEY, $('key').value.trim()); $('panel').style.display='none'; bubble('Gemini API Key इस डिवाइस के ब्राउज़र में सेव कर दी गई। इसे किसी के साथ साझा न करें।','j'); };
-
-$('addContact').onclick = () => {
-  const name=$('contactName').value.trim(); const number=$('contactNumber').value.replace(/[^+0-9]/g,'');
-  if(!name || number.replace(/\D/g,'').length<10){ alert('कृपया संपर्क का नाम और सही मोबाइल नंबर डालें।'); return; }
-  const idx=contacts.findIndex(c=>c.name.toLocaleLowerCase('hi-IN')===name.toLocaleLowerCase('hi-IN'));
-  if(idx>=0) contacts[idx]={name,number}; else contacts.push({name,number});
-  saveContacts(); renderContacts(); $('contactName').value=''; $('contactNumber').value='';
-};
-
-$('clrFacts').onclick = () => { mem.facts = []; saveMem(); renderFacts(); };
-$('clrChat').onclick = () => { mem.history = []; saveMem(); log.textContent=''; };
-
-/* ---------- START ---------- */
-applyLang();
-mem.history.forEach(h => bubble(h.text, h.role));   // restore previous conversation
-bubble(L().greet, 'j');
-if('speechSynthesis' in window) speechSynthesis.getVoices();
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openUrl(b.dataset.open));
+function clock(){let d=new Date();$('clock').textContent=d.toLocaleDateString(lang()==='hi'?'hi-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'})+' • '+d.toLocaleTimeString(lang()==='hi'?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}clock();setInterval(clock,1000);
+$('lang').onclick=()=>{mem.lang=lang()==='hi'?'en':'hi';saveMem();applyLang()};
+$('cfg').onclick=()=>{loadSettingsUI();$('panel').style.display='block';renderContacts();renderFacts();renderReminders()};
+$('close').onclick=()=>$('panel').style.display='none';
+function loadSettingsUI(){$('key').value=localStorage.getItem(KEYS.api)||'';$('model').value=settings.model;$('replyStyle').value=settings.replyStyle;$('ownerHi').value=ownerHi();$('ownerEn').value=ownerEn();$('language').value=lang();$('rate').value=settings.rate;$('pitch').value=settings.pitch;$('rateVal').textContent=settings.rate;$('pitchVal').textContent=settings.pitch;$('theme').value=settings.theme;$('pin').value='';renderVoiceOptions()}
+$('saveAI').onclick=()=>{let k=$('key').value.trim();if(k)localStorage.setItem(KEYS.api,k);else localStorage.removeItem(KEYS.api);settings.model=$('model').value;settings.replyStyle=$('replyStyle').value;write(KEYS.settings,settings);alert('AI सेटिंग सेव हो गई।');};
+$('saveOwner').onclick=()=>{mem.ownerNameHi=$('ownerHi').value.trim()||OWNER_DEFAULT.hi;mem.ownerName=$('ownerEn').value.trim()||OWNER_DEFAULT.en;mem.lang=$('language').value;saveMem();applyLang();alert('नाम और भाषा सेव हो गई।')};
+$('rate').oninput=()=> $('rateVal').textContent=$('rate').value;$('pitch').oninput=()=> $('pitchVal').textContent=$('pitch').value;
+$('saveVoice').onclick=()=>{settings.rate=Number($('rate').value);settings.pitch=Number($('pitch').value);settings.voiceURI=$('voice').value;write(KEYS.settings,settings);alert('Voice सेटिंग सेव हो गई।')};
+$('testVoice').onclick=()=>speak(lang()==='hi'?'नमस्कार इडू सर! मैं जार्विस हूँ।':'Hello Eduu Sir! I am JARVIS.');
+$('saveDisplay').onclick=()=>{settings.theme=$('theme').value;settings.pin=$('pin').value.trim();write(KEYS.settings,settings);document.body.classList.toggle('light',settings.theme==='light');alert('डिस्प्ले और PIN सेव हो गया।')};
+$('lockNow').onclick=()=>{if(!settings.pin){alert('पहले PIN सेट करें।');return}$('lockScreen').style.display='flex';$('unlockPin').value=''};
+$('unlock').onclick=()=>{if($('unlockPin').value===settings.pin){$('lockScreen').style.display='none';$('lockMsg').textContent=''}else $('lockMsg').textContent='गलत PIN'};
+$('addContact').onclick=()=>{let name=$('contactName').value.trim(),number=$('contactNumber').value.replace(/[^+0-9]/g,'');if(!name||number.replace(/\D/g,'').length<10){alert('सही नाम और मोबाइल नंबर डालें।');return}let i=contacts.findIndex(c=>c.name.toLowerCase()===name.toLowerCase());if(i>=0)contacts[i]={name,number};else contacts.push({name,number});write(KEYS.contacts,contacts);$('contactName').value='';$('contactNumber').value='';renderContacts()};
+$('sendWA').onclick=()=>{let c=contacts[Number($('waContact').value)];if(!c){alert('पहले संपर्क चुनें।');return}let n=c.number.replace(/\D/g,'');if(n.length===10)n='91'+n;let msg=$('waMessage').value;openUrl('https://wa.me/'+n+(msg?'?text='+encodeURIComponent(msg):''))};
+$('clrFacts').onclick=()=>{if(confirm('क्या याददाश्त साफ़ करनी है?')){mem.facts=[];saveMem();renderFacts()}};
+$('clrChat').onclick=()=>{if(confirm('क्या चैट हिस्ट्री साफ़ करनी है?')){mem.history=[];saveMem();$('log').textContent=''}};
+$('askNotify').onclick=async()=>{if(!('Notification'in window)){alert('इस ब्राउज़र में Notification उपलब्ध नहीं है।');return}let p=await Notification.requestPermission();alert('Notification अनुमति: '+p)};
+$('addReminder').onclick=()=>{let text=$('remText').value.trim(),at=new Date($('remTime').value).getTime();if(!text||!at||at<=Date.now()){alert('भविष्य का सही समय और रिमाइंडर लिखें।');return}reminders.push({text,at,done:false});write(KEYS.rem,reminders);$('remText').value='';renderReminders();alert('रिमाइंडर सेव हो गया। JARVIS खुला रहने पर अलर्ट देगा।')};
+setInterval(()=>{let changed=false;reminders.forEach(r=>{if(!r.done&&r.at<=Date.now()){r.done=true;changed=true;let msg='JARVIS Reminder: '+r.text;if('Notification'in window&&Notification.permission==='granted')new Notification(msg);else alert(msg);speak(msg)}});if(changed){write(KEYS.rem,reminders);renderReminders()}},15000);
+$('exportData').onclick=()=>{let data={memory:mem,contacts,reminders,settings};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jarvis-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.memory)mem=d.memory;if(Array.isArray(d.contacts))contacts=d.contacts;if(Array.isArray(d.reminders))reminders=d.reminders;if(d.settings)settings=Object.assign(settings,d.settings);saveMem();write(KEYS.contacts,contacts);write(KEYS.rem,reminders);write(KEYS.settings,settings);renderContacts();renderFacts();renderReminders();alert('बैकअप Restore हो गया। पेज रीलोड करें।')}catch(err){alert('यह सही JARVIS बैकअप फ़ाइल नहीं है।')}};
+$('resetAll').onclick=()=>{if(!confirm('सावधान! सभी JARVIS डेटा, संपर्क, चैट और API Key मिट जाएँगे। जारी रखें?'))return;Object.values(KEYS).forEach(k=>localStorage.removeItem(k));location.reload()};
+applyLang();document.body.classList.toggle('light',settings.theme==='light');mem.history.forEach(h=>bubble(h.text,h.role));if(!mem.history.length)bubble('नमस्कार '+ownerHi()+'! मैं जार्विस हूँ। मैं आपकी सेवा में हाज़िर हूँ।','j');if(speechSynthesis)speechSynthesis.onvoiceschanged=renderVoiceOptions;renderVoiceOptions();
 </script>
 </body>
 </html>
