@@ -1,163 +1,279 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000814">
-<link rel="manifest" href="manifest.json">
-<title>JARVIS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JARVIS 2.0</title>
 <style>
-:root{--c:#18c8ff;--g:rgba(24,200,255,.45);--bg:#000814}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{background:radial-gradient(ellipse at 50% 18%,#06294d,var(--bg) 70%);color:#bfefff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);overflow:hidden}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(24,200,255,.05) 0 1px,transparent 1px 3px)}
-header{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
-h1{font-size:19px;letter-spacing:7px;color:var(--c);text-shadow:0 0 14px var(--c);font-weight:600}
-button{font:inherit;color:var(--c);background:rgba(24,200,255,.08);border:1px solid var(--c);border-radius:10px;padding:8px 13px;box-shadow:0 0 10px var(--g) inset}
-button:active{background:rgba(24,200,255,.3)}
-.hb{display:flex;gap:8px}
-#status{font-size:11px;letter-spacing:2px;opacity:.75;text-align:center}
-.reactor{--c:#18c8ff;position:relative;width:170px;height:170px;margin:10px auto 6px;flex:none}
-.ring{position:absolute;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 18px var(--g),inset 0 0 18px var(--g)}
-.r1{inset:0;border-color:var(--c) transparent;animation:spin 9s linear infinite}
-.r2{inset:16px;border-style:dashed;animation:spin 6s linear infinite reverse}
-.r3{inset:34px;border-color:transparent var(--c);animation:spin 3.5s linear infinite}
-.core{position:absolute;inset:60px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 72%);animation:pulse 2.2s ease-in-out infinite}
-.listening{--c:#3dffd8}.listening .core{animation-duration:.7s}
-.thinking .ring{animation-duration:1.1s}
-.speaking .core{animation-duration:.45s}
+:root{--bg:#020a14;--cy:#00d4ff;--cy2:#0a6cff;--tx:#cdefff;--dim:#5c8aa6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Devanagari",sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+background:radial-gradient(circle at 50% 18%,#06284a 0%,var(--bg) 60%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+h1{font-size:18px;letter-spacing:6px;color:var(--cy);text-shadow:0 0 12px var(--cy)}
+#clock{text-align:center;color:var(--cy);font-size:12px;letter-spacing:1px;margin:0 0 3px;text-shadow:0 0 8px #00d4ff}
+.quick{display:flex;gap:7px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}.quick button{flex:0 0 auto;background:rgba(0,80,140,.22);border:1px solid rgba(0,212,255,.55);color:var(--tx);border-radius:18px;padding:7px 11px;font-size:12px}
+#stop{background:#17364b;color:#cdefff}
+.btns button{background:transparent;border:1px solid var(--cy);color:var(--cy);border-radius:8px;padding:6px 10px;margin-left:6px;font-size:13px}
+.orb{width:120px;height:120px;margin:4px auto;border-radius:50%;position:relative;
+border:2px solid var(--cy);box-shadow:0 0 30px var(--cy),inset 0 0 30px var(--cy2);animation:spin 8s linear infinite}
+.orb::before,.orb::after{content:"";position:absolute;border-radius:50%;border:2px dashed var(--cy)}
+.orb::before{inset:12px;animation:spin 4s linear infinite reverse}
+.orb::after{inset:34px;background:radial-gradient(circle,#fff 0%,var(--cy) 40%,transparent 70%);border:none;animation:pulse 2s ease-in-out infinite}
+.orb.listen{box-shadow:0 0 50px #fff,inset 0 0 40px var(--cy)}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(.7);opacity:.7}}
-@media (prefers-reduced-motion:reduce){.ring,.core{animation:none}}
-#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px}
-.m{max-width:86%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.4;border:1px solid rgba(24,200,255,.5);background:rgba(4,40,72,.55);box-shadow:0 0 12px rgba(24,200,255,.2)}
-.m.u{align-self:flex-end;border-color:#3dffd8;background:rgba(0,70,70,.4)}
-.m.e{border-color:#ff5c7a;color:#ffc2cc}
-footer{display:flex;gap:8px;align-items:center;padding:8px 0 10px}
-#msg{flex:1;min-width:0;font:inherit;color:#e6fbff;background:rgba(4,40,72,.6);border:1px solid var(--c);border-radius:22px;padding:11px 15px;outline:none}
-#msg:focus{box-shadow:0 0 14px var(--g)}
-#mic{width:54px;height:54px;border-radius:50%;padding:0;font-size:22px;flex:none;box-shadow:0 0 16px var(--g),0 0 10px var(--g) inset}
-#set{position:fixed;inset:0;background:rgba(0,8,20,.92);z-index:9;display:none;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 20px) 18px 20px}
-#set.on{display:flex}
-#set label{font-size:13px;opacity:.8}
-#set input{font:inherit;color:#e6fbff;background:rgba(4,40,72,.7);border:1px solid var(--c);border-radius:10px;padding:11px}
-#set p{font-size:13px;opacity:.75;line-height:1.5}
-a{color:var(--c)}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.7}}
+#status{text-align:center;font-size:12px;color:var(--dim);min-height:16px}
+#log{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45;white-space:pre-wrap;border:1px solid rgba(0,212,255,.35);background:rgba(0,80,140,.18)}
+.m.u{align-self:flex-end;background:rgba(0,212,255,.15)}
+.m.j{align-self:flex-start;box-shadow:0 0 10px rgba(0,212,255,.15)}
+form,.bar{display:flex;gap:8px;padding:10px 12px}
+#inp{flex:1;background:rgba(0,40,80,.5);border:1px solid var(--cy);color:var(--tx);border-radius:10px;padding:11px;font-size:15px;outline:none}
+.bar button{background:var(--cy2);border:none;color:#fff;border-radius:10px;padding:0 14px;font-size:16px}
+#mic{background:var(--cy);color:#00202e}
+#panel{display:none;position:fixed;inset:0;background:rgba(2,10,20,.96);z-index:5;padding:20px;overflow:auto}
+#panel h2{color:var(--cy);margin-bottom:10px}
+#panel input,#panel textarea{width:100%;background:rgba(0,40,80,.5);border:1px solid var(--cy);color:var(--tx);border-radius:8px;padding:10px;margin:6px 0 12px;font-size:14px}
+#panel button{background:transparent;border:1px solid var(--cy);color:var(--cy);border-radius:8px;padding:9px 14px;margin:4px 6px 4px 0}
+#panel li{margin:6px 0 6px 18px;font-size:14px}
 </style>
 </head>
 <body>
 <header>
-  <h1>JARVIS</h1>
-  <div class="hb"><button id="lang" aria-label="Speech language"></button><button id="gear" aria-label="Settings">⚙</button></div>
+  <h1>J.A.R.V.I.S</h1>
+  <div class="btns"><button id="lang">हिंदी</button><button id="cfg">⚙</button></div>
 </header>
-<div class="reactor idle" id="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core"></div></div>
+<div id="clock">लोड हो रहा है…</div>
+<div class="orb" id="orb"></div>
 <div id="status"></div>
-<div id="log" aria-live="polite"></div>
-<footer>
-  <input id="msg" placeholder="Type or tap the mic" autocomplete="off">
-  <button id="send">Send</button>
-  <button id="mic" aria-label="Speak">🎙</button>
-</footer>
-<div id="set">
-  <h1>Settings</h1>
-  <label for="key">Gemini API key (free)</label>
-  <input id="key" type="password" autocomplete="off" placeholder="Paste your key here">
-  <label for="model">AI model</label>
-  <input id="model" placeholder="gemini-2.5-flash">
-  <p>Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It is saved only in this browser on your phone.</p>
-  <button id="save">Save changes</button>
+<div class="quick"><button data-q="समय बताओ">🕒 समय</button><button data-q="आज की तारीख बताओ">📅 तारीख</button><button data-q="मौसम बताओ">🌤️ मौसम</button><button data-q="यूट्यूब खोलो">▶ YouTube</button><button data-q="व्हाट्सऐप खोलो"> WhatsApp</button><button data-q="गूगल मैप खोलो">📍 Maps</button></div>
+<div id="log"></div>
+<div class="bar">
+  <input id="inp" placeholder="जार्विस से बात करें…" autocomplete="off">
+  <button id="mic">🎤</button>
+  <button id="stop" title="आवाज़ रोकें">■</button>
+  <button id="send">➤</button>
 </div>
+
+<div id="panel">
+  <h2>सेटिंग्स / Settings</h2>
+  <label>Gemini API Key (सिर्फ़ आपके फ़ोन में सेव होती है)</label>
+  <input id="key" type="password" placeholder="AIza…">
+  <button id="saveKey">Key सेव करें</button>
+  <h2 style="margin-top:18px">JARVIS की याददाश्त</h2>
+  <ul id="facts"></ul>
+  <button id="clrFacts">याददाश्त साफ़ करें</button>
+  <button id="clrChat">चैट साफ़ करें</button>
+  <button id="close">बंद करें</button>
+</div>
+
 <script>
-const $=s=>document.querySelector(s);
-const S={g:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const SYS="You are JARVIS, a polite, witty and highly capable personal AI assistant, like Tony Stark's. Reply in the same language the user used: Hindi in Devanagari script for Hindi, English for English. In English, address the user as sir. Keep answers to 1-3 short sentences unless asked for more detail. Plain text only: no markdown, no emojis.";
-const LB={idle:"STANDING BY",listening:"LISTENING",thinking:"PROCESSING",speaking:"SPEAKING"};
-let lang=S.g("lang")||"en-IN",hist=[],busy=false,rec;
+/* ---------- PERSISTENT MEMORY (localStorage) ---------- */
+const MEM_KEY = 'jarvis_memory_v1';
+const KEY_KEY = 'jarvis_gemini_key'; // API key lives only in this device's storage, never in the code
+const OWNER_EN = 'Eduu', OWNER_HI = 'इडू सर', OWNER_EN_FULL = 'Eduu Sir';
 
-function setState(s){$("#reactor").className="reactor "+s;$("#status").textContent="// "+LB[s]+" //"}
-function add(c,t){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("#log").append(d);$("#log").scrollTop=1e9}
-function showLang(){$("#lang").textContent=lang==="hi-IN"?"हिं":"EN"}
+function loadMem(){
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem(MEM_KEY)) || {}; } catch(e){}
+  // Owner name is permanent: seeded once, never asked again
+  m.ownerName = m.ownerName || OWNER_EN;
+  m.ownerNameHi = m.ownerNameHi || OWNER_HI;
+  m.lang = m.lang || 'hi';
+  m.facts = Array.isArray(m.facts) ? m.facts : [];
+  m.history = Array.isArray(m.history) ? m.history : [];
+  return m;
+}
+function saveMem(){ try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch(e){} }
+const mem = loadMem(); saveMem();
 
-function speak(t){
-  if(!("speechSynthesis" in window))return;
+function addFact(t){
+  t = t.trim().slice(0,200);
+  if(!t || mem.facts.includes(t)) return false;
+  mem.facts.push(t); if(mem.facts.length>50) mem.facts.shift();
+  saveMem(); return true;
+}
+// Automatically save personal details the owner shares
+function autoRemember(text){
+  if(/\?|क्या|कौन|कब|कहाँ|कैसे|क्यों|what|who|when|where|how|why/i.test(text)) return;
+  const pats = [/(मेरा|मेरी|मेरे)\s.+\s(है|हैं|था|थी|हूँ|हूं)/, /मुझे\s.+\s(पसंद|चाहिए|करना है|आता है)/,
+    /\bmy\s.+\s(is|are|was)\b/i, /\bi\s(like|love|prefer|want|need|work|live|study|have)\b/i];
+  if(pats.some(p=>p.test(text))) addFact(text);
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const log = $('log'), inp = $('inp'), orb = $('orb'), statusEl = $('status');
+const T = {
+  hi:{ph:'जार्विस से बात करें…',lang:'हिंदी',greet:`नमस्कार ${OWNER_HI}! मैं जार्विस हूँ। मैं आपकी सेवा में हाज़िर हूँ।`,
+       think:'सोच रहा हूँ…',nokey:`${OWNER_HI}, कृपया ⚙ सेटिंग्स में अपनी Gemini API Key डालें।`,
+       err:`माफ़ कीजिए ${OWNER_HI}, अभी जवाब नहीं मिल पाया। कृपया दोबारा कोशिश करें।`,
+       name:`नमस्कार ${OWNER_HI}! आपका नाम ${OWNER_EN} है।`,
+       saved:`ठीक है ${OWNER_HI}, मैंने यह याद कर लिया।`,
+       empty:`${OWNER_HI}, अभी मुझे कुछ ख़ास याद रखने को नहीं मिला है।`,
+       cleared:`${OWNER_HI}, मेरी याददाश्त साफ़ कर दी गई है। आपका नाम मैं फिर भी याद रखूँगा।`,
+       recall:'मुझे यह याद है:\n', sr:'hi-IN'},
+  en:{ph:'Talk to JARVIS…',lang:'English',greet:`Hello ${OWNER_EN_FULL}! I'm JARVIS, at your service.`,
+       think:'Thinking…',nokey:`${OWNER_EN_FULL}, please add your Gemini API key in ⚙ Settings.`,
+       err:`Sorry ${OWNER_EN_FULL}, I couldn't get a reply. Please try again.`,
+       name:`Hello ${OWNER_EN_FULL}! Your name is ${OWNER_EN}.`,
+       saved:`Got it ${OWNER_EN_FULL}, I'll remember that.`,
+       empty:`${OWNER_EN_FULL}, I don't have anything specific saved yet.`,
+       cleared:`${OWNER_EN_FULL}, my memory is cleared. I'll still remember your name.`,
+       recall:'Here is what I remember:\n', sr:'en-US'}
+};
+const L = () => T[mem.lang];
+
+function bubble(text, who){
+  const d = document.createElement('div');
+  d.className = 'm ' + (who==='u'?'u':'j'); d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function pushHistory(role, text){
+  mem.history.push({role, text}); if(mem.history.length>40) mem.history.splice(0, mem.history.length-40);
+  saveMem();
+}
+function applyLang(){
+  $('lang').textContent = L().lang; inp.placeholder = L().ph;
+}
+
+/* ---------- VOICE ---------- */
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t.replace(/[*_#`]/g,""));
-  u.lang=/[\u0900-\u097F]/.test(t)?"hi-IN":"en-IN";
-  u.rate=1;u.pitch=.9;
-  u.onstart=()=>setState("speaking");
-  u.onend=u.onerror=()=>setState("idle");
+  const u = new SpeechSynthesisUtterance(text.replace(/[*_#`]/g,''));
+  u.lang = L().sr; u.rate = 0.95; u.pitch = 0.9;
+  const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.replace('_','-').startsWith(L().sr.slice(0,2)));
+  if(v) u.voice = v;
+  u.onstart = ()=>orb.classList.add('listen'); u.onend = ()=>orb.classList.remove('listen');
   speechSynthesis.speak(u);
 }
-function reply(t,err){add(err?"j e":"j",t);if(!err)speak(t);else setState("idle")}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$('mic').onclick = () => {
+  if(!SR){ statusEl.textContent = 'Voice input not supported in this browser.'; return; }
+  if(rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang = L().sr; rec.interimResults = false;
+  rec.onstart = ()=>{ orb.classList.add('listen'); statusEl.textContent = '🎤 …'; };
+  rec.onresult = e => { const t = e.results[0][0].transcript; handle(t); };
+  rec.onend = ()=>{ rec = null; orb.classList.remove('listen'); statusEl.textContent = ''; };
+  rec.onerror = ()=>{ rec = null; };
+  rec.start();
+};
 
-function quick(t){
-  const hi=/[\u0900-\u097F]/.test(t),n=new Date();
-  if(/\btime\b|samay|kitne baje|समय|कितने बजे/i.test(t)){
-    const x=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-    return hi?"अभी "+x+" बजे हैं।":"It is "+x+", sir.";
+/* ---------- BRAIN ---------- */
+function localReply(t){
+  const s = t.trim();
+  const low = s.toLowerCase();
+  // On-device utilities: clock and date do not need an API key.
+  if(/समय बताओ|कितने बजे|अभी समय|what time|time now/i.test(s)){
+    const now = new Date();
+    return mem.lang==='hi' ? `${OWNER_HI}, अभी समय ${now.toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})} है।` : `${OWNER_EN_FULL}, the time is ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}.`;
   }
-  if(/\bdate\b|tarikh|तारीख|तारिख/i.test(t)){
-    const x=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    return hi?"आज "+x+" है।":"Today is "+x+", sir.";
+  if(/आज की तारीख|तारीख बताओ|आज कौन सी तारीख|what date|today's date/i.test(s)){
+    const now = new Date();
+    return mem.lang==='hi' ? `${OWNER_HI}, आज ${now.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} है।` : `${OWNER_EN_FULL}, today is ${now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`;
+  }
+  // Open common services. Android/browser may ask for app confirmation.
+  const openMap = [
+    [/यूट्यूब खोलो|youtube खोलो|open youtube/i,'https://www.youtube.com/'],
+    [/व्हाट्सऐप खोलो|व्हाट्सएप खोलो|whatsapp खोलो|open whatsapp/i,'https://wa.me/'],
+    [/गूगल मैप खोलो|मैप खोलो|maps खोलो|open maps/i,'https://www.google.com/maps'],
+    [/गूगल खोलो|open google/i,'https://www.google.com/'],
+    [/इंस्टाग्राम खोलो|instagram खोलो|open instagram/i,'https://www.instagram.com/']
+  ];
+  for(const [pattern,url] of openMap){
+    if(pattern.test(s)){ window.open(url,'_blank','noopener'); return mem.lang==='hi' ? `${OWNER_HI}, सेवा खोलने की कोशिश कर रहा हूँ। अगर ऐप इंस्टॉल है तो आपसे उसे खोलने की अनुमति माँगी जा सकती है।` : `${OWNER_EN_FULL}, opening the service. Your phone may ask permission to open its app.`; }
+  }
+  if(/मौसम बताओ|आज का मौसम|weather/i.test(s)){
+    window.open('https://www.google.com/search?q=weather+in+Bhopal','_blank','noopener');
+    return mem.lang==='hi' ? `${OWNER_HI}, भोपाल का ताज़ा मौसम देखने के लिए Google खोल दिया है।` : `${OWNER_EN_FULL}, I opened the latest weather for Bhopal.`;
+  }
+
+  // 1) Owner's name — answered from permanent memory, never asked
+  if(/मेरा\s*नाम|मेरा नाम क्या|my name|who am i|what('| i)?s my name/i.test(s) && /क्या|कौन|what|who|\?|बताओ|बताइए|tell/i.test(s))
+    return L().name;
+  // 2) Explicit "remember"
+  const r = s.match(/^(?:.*?)(?:याद रखो|याद रखना|याद कर लो|remember that|remember)\s*[:,-]?\s*(.+)$/i);
+  if(r && r[1]){ addFact(r[1]); return L().saved; }
+  // 3) Recall
+  if(/तुम्हें क्या याद|तुम्हे क्या याद|क्या क्या याद|what do you remember|what do you know about me/i.test(s))
+    return mem.facts.length ? L().recall + mem.facts.map(f=>'• '+f).join('\n') : L().empty;
+  // 4) Forget
+  if(/याददाश्त साफ|सब भूल जाओ|forget everything|clear (your )?memory/i.test(s)){
+    mem.facts = []; saveMem(); renderFacts(); return L().cleared;
   }
   return null;
 }
 
-async function send(text){
-  text=(text||"").trim();
-  if(!text||busy)return;
-  add("u",text);$("#msg").value="";
-  const q=quick(text);
-  if(q){reply(q);return}
-  const key=S.g("key");
-  if(!key){reply("Sir, I need a Gemini API key first. Open settings and paste it in.",true);openSet();return}
-  busy=true;setState("thinking");
-  hist.push({role:"user",parts:[{text}]});
-  let h=hist.slice(-12);
-  while(h.length&&h[0].role!=="user")h.shift();
-  try{
-    const model=S.g("model")||"gemini-2.5-flash";
-    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:h})
-    });
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error&&d.error.message||("HTTP "+r.status));
-    const a=((d.candidates||[])[0]||{}).content;
-    const out=a&&a.parts?a.parts.map(p=>p.text||"").join(""):"";
-    if(!out)throw new Error("Empty answer. Try rephrasing.");
-    hist.push({role:"model",parts:[{text:out}]});
-    busy=false;reply(out);
-  }catch(e){
-    busy=false;hist.pop();reply("Error: "+e.message,true);
+function systemPrompt(){
+  const hi = mem.lang === 'hi';
+  return [
+    'You are JARVIS, a witty, loyal, Iron Man-style personal AI assistant.',
+    `Your owner's name is ${mem.ownerName}. He is permanently known to you. NEVER ask his name.`,
+    hi ? `Reply in natural, respectful, friendly Hindi (Devanagari). Always address the owner as "${mem.ownerNameHi}".`
+       : `Reply in natural, friendly English. Address the owner as "${mem.ownerName} Sir".`,
+    'Keep replies short and conversational since they are spoken aloud. No markdown. Never claim you opened an app unless the browser action was actually triggered. For current weather or live facts, be transparent if you cannot access live data.',
+    mem.facts.length ? 'Things you remember about the owner:\n' + mem.facts.map(f=>'- '+f).join('\n') : '',
+    'Use these memories naturally in future conversations when relevant.'
+  ].filter(Boolean).join('\n');
+}
+
+async function askGemini(){
+  const key = localStorage.getItem(KEY_KEY);
+  if(!key) return L().nokey;
+  const contents = mem.history.slice(-20).map(h=>({role:h.role==='u'?'user':'model', parts:[{text:h.text}]}));
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]}, contents})
+  });
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const data = await res.json();
+  const out = data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+  if(!out) throw new Error('empty');
+  return out;
+}
+
+async function handle(text){
+  text = (text||'').trim(); if(!text) return;
+  inp.value = ''; bubble(text,'u'); pushHistory('u', text);
+  autoRemember(text);
+  let reply = localReply(text);
+  if(reply === null){
+    statusEl.textContent = L().think;
+    try { reply = await askGemini(); }
+    catch(e){ reply = L().err; }
+    statusEl.textContent = '';
   }
+  bubble(reply,'j'); pushHistory('j', reply); speak(reply);
 }
 
-function listen(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){reply("Voice input needs Chrome on Android. You can still type.",true);return}
-  if("speechSynthesis" in window)speechSynthesis.cancel();
-  rec=new SR();rec.lang=lang;rec.interimResults=false;
-  rec.onstart=()=>setState("listening");
-  rec.onresult=e=>send(e.results[0][0].transcript);
-  rec.onerror=e=>{reply("Microphone problem: "+e.error+". Check the mic permission for this site.",true)};
-  rec.onend=()=>{if(!busy&&$("#reactor").className.indexOf("speaking")<0)setState("idle")};
-  rec.start();
+/* ---------- EVENTS ---------- */
+$('send').onclick = () => handle(inp.value);
+$('stop').onclick = () => { if('speechSynthesis' in window) speechSynthesis.cancel(); orb.classList.remove('listen'); statusEl.textContent=''; };
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>handle(b.dataset.q));
+function updateClock(){ const now=new Date(); $('clock').textContent=now.toLocaleDateString(mem.lang==='hi'?'hi-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'})+'  •  '+now.toLocaleTimeString(mem.lang==='hi'?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+updateClock(); setInterval(updateClock,1000);
+inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); handle(inp.value); }});
+$('lang').onclick = () => { mem.lang = mem.lang==='hi' ? 'en' : 'hi'; saveMem(); applyLang(); };
+function renderFacts(){
+  const ul = $('facts'); ul.textContent = '';
+  mem.facts.forEach(f=>{ const li = document.createElement('li'); li.textContent = f; ul.appendChild(li); });
 }
+$('cfg').onclick = () => { $('key').value = localStorage.getItem(KEY_KEY) || ''; renderFacts(); $('panel').style.display='block'; };
+$('close').onclick = () => $('panel').style.display='none';
+$('saveKey').onclick = () => { localStorage.setItem(KEY_KEY, $('key').value.trim()); $('panel').style.display='none'; bubble('Gemini API Key इस डिवाइस के ब्राउज़र में सेव कर दी गई। इसे किसी के साथ साझा न करें।','j'); };
+$('clrFacts').onclick = () => { mem.facts = []; saveMem(); renderFacts(); };
+$('clrChat').onclick = () => { mem.history = []; saveMem(); log.textContent=''; };
 
-function openSet(){$("#key").value=S.g("key");$("#model").value=S.g("model");$("#set").classList.add("on")}
-$("#gear").onclick=openSet;
-$("#save").onclick=()=>{S.s("key",$("#key").value.trim());S.s("model",$("#model").value.trim());$("#set").classList.remove("on")};
-$("#lang").onclick=()=>{lang=lang==="hi-IN"?"en-IN":"hi-IN";S.s("lang",lang);showLang()};
-$("#mic").onclick=listen;
-$("#send").onclick=()=>send($("#msg").value);
-$("#msg").addEventListener("keydown",e=>{if(e.key==="Enter")send($("#msg").value)});
-
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-showLang();setState("idle");
-add("j","Good day, sir. JARVIS is online. Tap the mic and speak in Hindi or English. Use the language button to switch what I listen for.");
+/* ---------- START ---------- */
+applyLang();
+mem.history.forEach(h => bubble(h.text, h.role));   // restore previous conversation
+bubble(L().greet, 'j');
+if('speechSynthesis' in window) speechSynthesis.getVoices();
 </script>
 </body>
 </html>
