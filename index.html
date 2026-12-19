@@ -62,6 +62,11 @@ form,.bar{display:flex;gap:8px;padding:10px 12px}
   <label>Gemini API Key (सिर्फ़ आपके फ़ोन में सेव होती है)</label>
   <input id="key" type="password" placeholder="AIza…">
   <button id="saveKey">Key सेव करें</button>
+  <h2 style="margin-top:18px">मेरे संपर्क / My Contacts</h2>
+  <p style="font-size:13px;color:var(--dim);margin:4px 0 8px">नाम और नंबर इसी फ़ोन के ब्राउज़र में सेव होंगे। कॉल करने से पहले डायलर में नंबर जाँचें और खुद कॉल दबाएँ।</p>
+  <label>संपर्क का नाम</label><input id="contactName" type="text" placeholder="जैसे: माल सिंह">
+  <label>मोबाइल नंबर</label><input id="contactNumber" type="tel" inputmode="tel" placeholder="10 अंकों का नंबर">
+  <button id="addContact">संपर्क सेव करें</button><ul id="contactList"></ul>
   <h2 style="margin-top:18px">JARVIS की याददाश्त</h2>
   <ul id="facts"></ul>
   <button id="clrFacts">याददाश्त साफ़ करें</button>
@@ -73,6 +78,14 @@ form,.bar{display:flex;gap:8px;padding:10px 12px}
 /* ---------- PERSISTENT MEMORY (localStorage) ---------- */
 const MEM_KEY = 'jarvis_memory_v1';
 const KEY_KEY = 'jarvis_gemini_key'; // API key lives only in this device's storage, never in the code
+
+const CONTACT_KEY = 'jarvis_contacts_v1';
+let contacts = [];
+try { contacts = JSON.parse(localStorage.getItem(CONTACT_KEY)) || []; } catch(e) { contacts = []; }
+if (!Array.isArray(contacts)) contacts = [];
+function saveContacts(){ try { localStorage.setItem(CONTACT_KEY, JSON.stringify(contacts)); } catch(e){} }
+function renderContacts(){ const ul=$('contactList'); if(!ul) return; ul.textContent=''; contacts.forEach((c,i)=>{ const li=document.createElement('li'); li.textContent=c.name+' — '+c.number+' '; const b=document.createElement('button'); b.textContent='हटाएँ'; b.onclick=()=>{ contacts.splice(i,1); saveContacts(); renderContacts(); }; li.appendChild(b); ul.appendChild(li); }); }
+
 const OWNER_EN = 'Eduu', OWNER_HI = 'इडू सर', OWNER_EN_FULL = 'Eduu Sir';
 
 function loadMem(){
@@ -202,6 +215,14 @@ function localReply(t){
         : `${OWNER_EN_FULL}, trying to open the app. If installed it may open; otherwise its website will open.`;
     }
   }
+  // Call a saved contact by spoken name; user confirms by tapping Call in the dialer.
+  const callByName = s.match(/(?:जार्विस[ ,]*)?(?:मुझे\s*)?(.+?)\s*(?:को|से)\s*(?:कॉल|फोन)\s*(?:लगाओ|करो|मिलाओ)|(?:call)\s+(.+)/i);
+  if(callByName){
+    const requested=(callByName[1]||callByName[2]||'').trim().toLocaleLowerCase('hi-IN').replace(/[.,!?]/g,'').replace(/\s+/g,' ');
+    const found=contacts.find(c=>c.name.toLocaleLowerCase('hi-IN').replace(/\s+/g,' ')===requested || requested.includes(c.name.toLocaleLowerCase('hi-IN')));
+    if(found){ window.location.href='tel:'+found.number; return mem.lang==='hi' ? `${OWNER_HI}, ${found.name} का नंबर डायलर में खोल रहा हूँ। नंबर जाँचकर कॉल बटन आप दबाएँ।` : `${OWNER_EN_FULL}, opening the dialer for ${found.name}. Review the number and tap call yourself.`; }
+    return mem.lang==='hi' ? `${OWNER_HI}, यह नाम आपके संपर्कों में सेव नहीं है। सेटिंग्स में नाम और नंबर पहले सेव करें।` : `${OWNER_EN_FULL}, that contact is not saved. Add the name and number in Settings first.`;
+  }
   // Open the phone dialer or SMS composer. The user must confirm the call/message.
   if(/डायलर खोलो|फोन खोलो|कॉल ऐप खोलो|open phone|open dialer/i.test(s)){
     window.location.href = 'tel:';
@@ -296,9 +317,18 @@ function renderFacts(){
   const ul = $('facts'); ul.textContent = '';
   mem.facts.forEach(f=>{ const li = document.createElement('li'); li.textContent = f; ul.appendChild(li); });
 }
-$('cfg').onclick = () => { $('key').value = localStorage.getItem(KEY_KEY) || ''; renderFacts(); $('panel').style.display='block'; };
+$('cfg').onclick = () => { $('key').value = localStorage.getItem(KEY_KEY) || ''; renderFacts(); renderContacts(); $('panel').style.display='block'; };
 $('close').onclick = () => $('panel').style.display='none';
 $('saveKey').onclick = () => { localStorage.setItem(KEY_KEY, $('key').value.trim()); $('panel').style.display='none'; bubble('Gemini API Key इस डिवाइस के ब्राउज़र में सेव कर दी गई। इसे किसी के साथ साझा न करें।','j'); };
+
+$('addContact').onclick = () => {
+  const name=$('contactName').value.trim(); const number=$('contactNumber').value.replace(/[^+0-9]/g,'');
+  if(!name || number.replace(/\D/g,'').length<10){ alert('कृपया संपर्क का नाम और सही मोबाइल नंबर डालें।'); return; }
+  const idx=contacts.findIndex(c=>c.name.toLocaleLowerCase('hi-IN')===name.toLocaleLowerCase('hi-IN'));
+  if(idx>=0) contacts[idx]={name,number}; else contacts.push({name,number});
+  saveContacts(); renderContacts(); $('contactName').value=''; $('contactNumber').value='';
+};
+
 $('clrFacts').onclick = () => { mem.facts = []; saveMem(); renderFacts(); };
 $('clrChat').onclick = () => { mem.history = []; saveMem(); log.textContent=''; };
 
